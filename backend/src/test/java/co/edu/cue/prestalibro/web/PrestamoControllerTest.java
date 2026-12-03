@@ -13,6 +13,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import co.edu.cue.prestalibro.servicio.DetallePrestamo;
 import co.edu.cue.prestalibro.servicio.PrestamoServicio;
+import co.edu.cue.prestalibro.servicio.OperacionNoPermitidaException;
+import co.edu.cue.prestalibro.servicio.RecursoNoEncontradoException;
 import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -62,6 +64,30 @@ class PrestamoControllerTest {
     private DetallePrestamo prestamoActivo(Long id) {
         return new DetallePrestamo(id, 1L, "Ana María Gómez", 4L, "El túnel",
                 LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 8), null, 0, "ACTIVO");
+    }
+
+    @Test
+    void prestamoNoExiste() throws Exception {
+        when(servicio.devolver(99L, LocalDate.of(2026, 12, 10)))
+                .thenThrow(new RecursoNoEncontradoException("No existe el préstamo 99"));
+
+        mockMvc.perform(post("/api/prestamos/99/devolucion")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"fechaDevolucion\":\"2026-12-10\"}"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.mensaje").value("No existe el préstamo 99"));
+
+    }
+
+    @Test
+    void cuartoPrestamo () throws Exception {
+        when(servicio.prestar(1L, 4L, LocalDate.of(2026, 12, 1)))
+                .thenThrow(new OperacionNoPermitidaException("El estudiante ya tiene 3 préstamos activos"));
+        mockMvc.perform(post("/api/prestamos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"estudianteId\":1,\"libroId\":4,\"fechaPrestamo\":\"2026-12-01\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.mensaje").value("El estudiante ya tiene 3 préstamos activos"));
     }
 
     @Test
