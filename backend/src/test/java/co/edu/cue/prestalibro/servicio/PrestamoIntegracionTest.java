@@ -2,6 +2,7 @@
 package co.edu.cue.prestalibro.servicio;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import co.edu.cue.prestalibro.modelo.Estudiante;
 import co.edu.cue.prestalibro.modelo.Libro;
@@ -43,9 +44,29 @@ class PrestamoIntegracionTest {
         assertThat(libros.findById(tunel.getId()).orElseThrow().getEjemplaresDisponibles()).isEqualTo(1);
     }
 
+    @Test
+    void cuartoPrestamoNoPermitido() {
+        Estudiante est = crearEstudiante("Estudiante de prueba");
+        Libro l1 = crearLibro("Libro 1", 1);
+        Libro l2 = crearLibro("Libro 2", 1);
+        Libro l3 = crearLibro("Libro 3", 1);
+        Libro l4 = crearLibro("Libro 4", 1);
+        LocalDate fecha = LocalDate.of(2026, 12, 1);
+
+        servicio.prestar(est.getId(), l1.getId(), fecha);
+        servicio.prestar(est.getId(), l2.getId(), fecha);
+        servicio.prestar(est.getId(), l3.getId(), fecha);
+
+        assertThatThrownBy(() -> servicio.prestar(est.getId(), l4.getId(), fecha))
+                .isInstanceOf(OperacionNoPermitidaException.class)
+                .hasMessageContaining("El estudiante ya tiene 3 préstamos activos");
+        assertThat(prestamos.countByEstudianteIdAndFechaDevolucionIsNull(est.getId())).isEqualTo(3);
+    }
+
     private Estudiante crearEstudiante(String nombre) {
         return estudiantes.save(new Estudiante("cod-" + nombre, nombre));
     }
+
 
     private Libro crearLibro(String titulo, int ejemplares) {
         return libros.save(new Libro("isbn-" + titulo, titulo, "Autor de prueba", ejemplares));
