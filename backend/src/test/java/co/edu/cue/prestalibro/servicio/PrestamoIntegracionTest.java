@@ -93,6 +93,19 @@ class PrestamoIntegracionTest {
         assertThat(prestamos.findById(prestamo.id()).orElseThrow().getFechaDevolucion()).isEqualTo(LocalDate.of(2026, 12, 5));
     }
 
+    // En el 1.4 caso libre se prueba el caso de un libro sin ejemplares disponibles
+    @Test
+    void libroSinEjemplares(){
+        Estudiante est = crearEstudiante("Prueba libro sin ejemplares");
+        Libro libro = crearLibro("Libro sin ejemplares", 0);
+
+        assertThatThrownBy(() -> servicio.prestar(est.getId(), libro.getId(), LocalDate.of(2026, 12, 1)))
+                .isInstanceOf(OperacionNoPermitidaException.class)
+                .hasMessageContaining("El libro no tiene ejemplares disponibles");
+
+        assertThat(prestamos.countByEstudianteIdAndFechaDevolucionIsNull(est.getId())).isEqualTo(0);
+    }
+
     private Estudiante crearEstudiante(String nombre) {
         return estudiantes.save(new Estudiante("cod-" + nombre, nombre));
     }
