@@ -63,6 +63,22 @@ class PrestamoIntegracionTest {
         assertThat(prestamos.countByEstudianteIdAndFechaDevolucionIsNull(est.getId())).isEqualTo(3);
     }
 
+    @Test
+    void multaYTope(){
+        Estudiante est = crearEstudiante("Prueba multa y tope");
+        Libro libro = crearLibro("Libro para multa", 2);
+
+        DetallePrestamo prestamo1 = servicio.prestar(est.getId(), libro.getId(), LocalDate.of(2026, 12, 1));
+        DetallePrestamo prestamo2 = servicio.prestar(est.getId(), libro.getId(), LocalDate.of(2026, 12, 1));
+
+        DetallePrestamo prestamoDevuelto1 = servicio.devolver(prestamo1.id(), LocalDate.of(2026, 12, 11));
+        DetallePrestamo prestamoDevuelto2 = servicio.devolver(prestamo2.id(), LocalDate.of(2027, 1, 15));
+
+        assertThat(prestamoDevuelto1.multa()).isEqualTo(3000);
+        assertThat(prestamoDevuelto1.estado()).isEqualTo("DEVUELTO");
+        assertThat(prestamoDevuelto2.multa()).isEqualTo(20000);
+    }
+
     private Estudiante crearEstudiante(String nombre) {
         return estudiantes.save(new Estudiante("cod-" + nombre, nombre));
     }
