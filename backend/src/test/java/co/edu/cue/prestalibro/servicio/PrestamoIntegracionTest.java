@@ -79,6 +79,20 @@ class PrestamoIntegracionTest {
         assertThat(prestamoDevuelto2.multa()).isEqualTo(20000);
     }
 
+    @Test
+    void devolverDosVeces(){
+        Estudiante est = crearEstudiante("Prueba devolver dos veces");
+        Libro libro = crearLibro("Libro para devolver dos veces", 1);
+
+        DetallePrestamo prestamo = servicio.prestar(est.getId(), libro.getId(), LocalDate.of(2026, 12, 1));
+        servicio.devolver(prestamo.id(), LocalDate.of(2026, 12, 5));
+        assertThatThrownBy(() -> servicio.devolver(prestamo.id(), LocalDate.of(2026, 12, 20)))
+                .isInstanceOf(OperacionNoPermitidaException.class)
+                .hasMessageContaining("El préstamo ya fue devuelto");
+
+        assertThat(prestamos.findById(prestamo.id()).orElseThrow().getFechaDevolucion()).isEqualTo(LocalDate.of(2026, 12, 5));
+    }
+
     private Estudiante crearEstudiante(String nombre) {
         return estudiantes.save(new Estudiante("cod-" + nombre, nombre));
     }
