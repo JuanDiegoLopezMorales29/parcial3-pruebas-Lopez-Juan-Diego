@@ -90,6 +90,17 @@ class PrestamoControllerTest {
                 .andExpect(jsonPath("$.mensaje").value("El estudiante ya tiene 3 préstamos activos"));
     }
 
+    // para el caso libre de el 2.4 hice el de fecha con formato invalido
+    @Test
+    void fechaFormatoInvalido() throws Exception {
+        mockMvc.perform(post("/api/prestamos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"estudianteId\":1,\"libroId\":4,\"fechaPrestamo\":\"01/12/2026\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensaje").value("El cuerpo de la petición no es válido"));
+        verifyNoInteractions(servicio);
+    }
+
     @Test
     void faltaFechaPrestamo() throws Exception {
         mockMvc.perform(post("/api/prestamos")
