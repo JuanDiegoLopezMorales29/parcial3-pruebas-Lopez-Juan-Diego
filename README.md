@@ -354,14 +354,14 @@ En Moodle, **el link de su repositorio** (`https://github.com/<su-usuario>/parci
 
 ## Mi entrega
 
-**Nombre:**
+**Nombre: Juan Diego Lopez Morales**
 
-**Cómo ejecuté las pruebas** (sistema operativo y comandos):
+**Cómo ejecuté las pruebas** (sistema operativo y comandos): windows con powershell, mvnw.cmd con test, git add . git commit -m git push
 
 **Casos libres** (qué prueba cada uno):
 
-- Punto 1 (caso 1.4):
-- Punto 2 (caso 2.4):
+- Punto 1 (caso 1.4): un libro sin ejemplares disponibles
+- Punto 2 (caso 2.4): unafecha con formato invalido
 - Punto 3 (caso 3.4):
 
 **Observaciones** (defectos encontrados, dificultades):
